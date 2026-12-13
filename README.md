@@ -78,21 +78,47 @@ Chương trình thực thi tuần tự theo 4 giai đoạn chính:
 Được cài đặt trong `lam_trang(X)`, `tim_goc_toi_uu(Y)` và `chay_ica(X)`:
 
 1. **Bước 1 — Quy tâm (Centering):** trừ trung bình theo từng cột để dữ liệu có kỳ vọng bằng 0:
-   $$X^* = X - \bar{X}$$
+
+   $$
+   X^* = X - \bar{X}
+   $$
+
 2. **Bước 2 — Phân tích SVD ma trận hiệp phương sai:** tính ma trận hiệp phương sai mẫu $2 \times 2$:
-   $$B = \frac{1}{n} (X^*)^T X^* = Q D Q^T$$
+
+   $$
+   B = \frac{1}{n} (X^*)^T X^* = Q D Q^T
+   $$
+
    Chuẩn hóa sao cho $\det(Q) = +1$ để $Q$ là phép quay thuận.
+
 3. **Bước 3 — Làm trắng (Whitening):** khử tương quan và đưa phương sai về 1:
-   $$Y^* = X^* Q D^{-1/2}$$
+
+   $$
+   Y^* = X^* Q D^{-1/2}
+   $$
+
    Về mặt hình học, bước này biến hình bình hành của dữ liệu trộn về lại hình vuông nhưng vẫn còn bị xoay nghiêng một góc chưa biết.
+
 4. **Bước 4 — Tìm góc quay tối ưu $\theta^*$:** xoay $Y^*$ bằng ma trận quay $2 \times 2$:
-   $$V(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$$
+
+   $$
+   V(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}
+   $$
+
    và **cực đại hóa** hàm tương phản dựa trên độ nhọn (kurtosis) theo công thức (9.41)–(9.43):
-   $$K(\theta) = |\kappa_1(\theta)| + |\kappa_2(\theta)|, \qquad \kappa_i(\theta) = \mathbb{E}\!\left[s_i(\theta)^4\right] - 3$$
+
+   $$
+   K(\theta) = |\kappa_1(\theta)| + |\kappa_2(\theta)|, \qquad \kappa_i(\theta) = \mathbb{E}\!\left[s_i(\theta)^4\right] - 3
+   $$
+
    Do $K(\theta)$ tuần hoàn chu kỳ $\pi/2$, hàm `tim_goc_toi_uu` quét thô 180 điểm trên $[0, \pi/2)$ rồi quét mịn 201 điểm quanh đỉnh để tìm $\theta^*$.
    *(Lưu ý: bản in Mục 9.3.4 trong sách ghi nhầm là "cực tiểu hóa $K$", thực tế cần cực đại hóa $K(\theta)$ để tối đa hóa tính phi-Gauss.)*
+
 5. **Bước 5 — Tách nguồn:** xây dựng ma trận tách trộn và khôi phục tín hiệu:
-   $$W = V(\theta^*) D^{-1/2} Q^T, \qquad \hat{S} = X W^T$$
+
+   $$
+   W = V(\theta^*) D^{-1/2} Q^T, \qquad \hat{S} = X W^T
+   $$
 
 ### Giai đoạn 3: Đánh giá độ chính xác bằng hệ số tương quan $|\rho|$
 - `danh_gia_rho(S_that, S_uoc)`: chuẩn hóa nguồn thật và nguồn ước lượng về trung bình 0, độ lệch chuẩn 1; tự động ghép đúng thứ tự kênh và dấu để đối chiếu, rồi tính hệ số tương quan tuyệt đối $|\rho|$ cho từng nguồn và giá trị trung bình ($|\rho| \to 1$ chứng tỏ dạng sóng khôi phục gần như trùng khớp nguồn gốc).
@@ -107,7 +133,7 @@ Chương trình thực thi tuần tự theo 4 giai đoạn chính:
 ### 5.1. Các thông số chính của ICA ($n = 6000$)
 
 - Tương quan mẫu giữa hai nguồn gốc: $\rho(s_1, s_2) = -0.0646$
-- Giá trị riêng ma trận hiệp phương sai: $D = \operatorname{diag}(7.6662,\; 1.5909)$
+- Giá trị riêng ma trận hiệp phương sai: $D = \mathrm{diag}(7.6662,\; 1.5909)$
 - Góc quay tối ưu: $\theta^* = 0.4366\text{ rad}$
 - 4 cực đại tương đương của $K(\theta)$ trên $[0, 2\pi)$: `[0.437, 2.007, 3.578, 5.149]` rad (cách đều $\pi/2$)
 - Ma trận tách trộn $W$:
@@ -128,7 +154,7 @@ W @ A = [[ 1.4169  0.0593]
 
 | Chỉ số | Nguồn $S_1$ | Nguồn $S_2$ | Trung bình |
 | :--- | :---: | :---: | :---: |
-| Độ tương quan $\|\rho\|$ | **0.9991** | **0.9997** | **0.9994** |
+| Độ tương quan $\lvert \rho \rvert$ | **0.9991** | **0.9997** | **0.9994** |
 
 ### 5.3. Hình minh họa kết quả
 
@@ -148,7 +174,7 @@ Hàm $K(\theta)$ tuần hoàn chu kỳ $\pi/2$, có 4 cực đại bằng nhau t
 #### (4) Thử nghiệm tập dữ liệu rút gọn (học $W$ từ $N$ điểm ngẫu nhiên)
 ![Tập dữ liệu rút gọn](ket_qua_ica/04_tap_du_lieu_rut_gon.png)
 
-| Số điểm $N$ | $\theta^*$ trung bình (rad) | $\|\rho\|$ ICA trung bình |
+| Số điểm $N$ | $\theta^*$ trung bình (rad) | $\lvert \rho \rvert$ ICA trung bình |
 | :---: | :---: | :---: |
 | 10 | 0.4413 | 0.9371 |
 | 15 | 0.4127 | 0.9762 |
